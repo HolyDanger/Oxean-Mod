@@ -1,6 +1,7 @@
 package fun.oxean.client.mixin;
 
 import fun.oxean.client.HatLayer;
+import fun.oxean.client.KillFx;
 import fun.oxean.client.SelfEquip;
 import fun.oxean.client.TailLayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -27,5 +28,6 @@ public abstract class AvatarRendererMixin {
         TailLayer.extract(entity, state);
         HatLayer.extract(entity, state);
         SelfEquip.apply(entity, state);
+        KillFx.sink(entity, state, partialTicks);
     }
 }

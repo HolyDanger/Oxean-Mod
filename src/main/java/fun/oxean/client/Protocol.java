@@ -198,7 +198,17 @@ public final class Protocol {
                     String id = in.readUTF();
                     double x = in.readDouble(), y = in.readDouble(), z = in.readDouble();
                     float yaw = clamp(in.readFloat(), -360f, 360f);
-                    if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)) KillFx.play(id, x, y, z, yaw);
+                    int victim = -1;
+                    double vx = x, vy = y, vz = z;
+                    if (in.available() >= 28) {
+                        victim = in.readInt();
+                        vx = in.readDouble();
+                        vy = in.readDouble();
+                        vz = in.readDouble();
+                    }
+                    if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && Double.isFinite(vx)
+                            && Double.isFinite(vy) && Double.isFinite(vz) && Math.abs(vy - y) < 64)
+                        KillFx.play(id, x, y, z, yaw, victim, vx, vy, vz);
                 }
                 default -> { }
             }
