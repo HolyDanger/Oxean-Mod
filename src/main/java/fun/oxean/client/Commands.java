@@ -8,7 +8,6 @@ import net.minecraft.network.chat.TextColor;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
-/** /oxeanclient — status and settings (client-side command, never sent to the server). */
 final class Commands {
     private static final int SKY = 0x7FD8FF, TEXT = 0xE6EEF8, MUTED = 0x8A9BB8, OK = 0x6EE7A8;
 

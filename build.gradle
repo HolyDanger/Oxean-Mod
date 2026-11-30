@@ -34,8 +34,6 @@ jar {
 	from("LICENSE.txt")
 }
 
-// Headless render test (dev only, not part of the mod jar):
-//   xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest
 fabricApi {
 	configureTests {
 		createSourceSet = true

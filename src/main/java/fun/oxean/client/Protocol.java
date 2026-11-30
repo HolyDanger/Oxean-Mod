@@ -12,45 +12,22 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * {@code oxean:client} protocol v1 (big-endian, java.io.DataOutput encoding, first byte = message type).
- *
- * <pre>
- * client -> server
- *   0x01 HELLO  u16 protocol, UTF modVersion, u8 tailMode (0 native, 1 vanilla, 2 off)
- *   0x02 MODE   u8 tailMode
- * server -> client
- *   0x00 HELLO_REQUEST                      (server saw the channel registration, asks for HELLO)
- *   0x01 WELCOME u16 protocol, u8 flags (bit0: server bakes body yaw into its display tails),
- *                f32 anchorY, f32 anchorZ (skin px in body space), f32 scale, f32 swayDegrees,
- *                f32 swayPeriodTicks, f32 walkSwayDegrees, f32 rootY, f32 rootZ (item px, model root vs centre)
- *   0x02 TAIL_SET    i64 msb, i64 lsb, UTF itemModelId
- *   0x03 TAIL_REMOVE i64 msb, i64 lsb
- *   0x04 TAIL_CLEAR
- *   0x05 HAT_SET     i64 msb, i64 lsb, UTF itemModelId   (any player, incl. the receiver himself)
- *   0x06 HAT_REMOVE  i64 msb, i64 lsb
- *   0x07 SELF_EQUIP  u8 n, n x (u8 slot, UTF equipmentAsset, UTF trimPattern, UTF trimMaterial)   (own pieces only)
- * </pre>
- * Unknown message types are ignored (forward compatible).
- */
 public final class Protocol {
     public static final int VERSION = 1;
     public static final int FLAG_BAKED_YAW = 1;
 
-    /** Every field is read on the render thread and written on the client thread (payload handlers run there). */
     public static volatile boolean serverAnnounced, helloSent, welcomed;
     public static volatile int flags;
     public static volatile float anchorY = 10f, anchorZ = 1.8f, scale = 1f;
     public static volatile float swayDegrees = 8f, swayPeriod = 44f, walkSwayDegrees = 12f;
     public static volatile float rootY = 0.36f, rootZ = 0.32f;
     public static final Map<UUID, Identifier> TAILS = new ConcurrentHashMap<>();
-    /** cosmetic hats of every player (the server never sends them as fake equipment to mod users) */
+
     public static final Map<UUID, Identifier> HATS = new ConcurrentHashMap<>();
-    /** Animated back cosmetics: the server describes every rig (models + motion); the mod only draws them. */
+
     public static final Map<Identifier, Rig> RIGS = new ConcurrentHashMap<>();
     private static final int MAX_ENTRIES = 1024, MAX_RIGS = 64;
 
-    /** type 1 = chain fan (arms of linked parts, travelling wave), type 2 = pair (left/right part, flap). */
     public record Rig(int type, Identifier part, Identifier tip, int links, float scale, float decay, float linkLength,
                       float bend, float wave, float waveMove, float speed, float phase, float swing, float swingMove,
                       float lift, float[][] arms) {}
@@ -84,13 +61,12 @@ public final class Protocol {
         flags = 0;
     }
 
-    /** True while connected to a server that speaks oxean:client and has not (yet) said otherwise. */
     public static boolean serverBakesYaw() {
         return serverAnnounced && (!welcomed || (flags & FLAG_BAKED_YAW) != 0);
     }
 
     public static boolean nativeTails() {
-        return welcomed && Config.get().tails != Config.TailMode.OFF;   // 1.0.1: the server sends no display tails any more
+        return welcomed && Config.get().tails != Config.TailMode.OFF;
     }
 
     static void sendHello() {

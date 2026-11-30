@@ -13,12 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Headless render check of the tail layer (run with xvfb: ./gradlew runClientGameTest).
- * Pretends an Oxean server sent WELCOME + TAIL_SET, puts tails on four mannequins (standing side/back, crouching
- * side/three-quarter) and on the local player, and takes screenshots: mannequin row, own tail in F5 (standing,
- * turned, sneaking), first person (no tail) and invisible (no tail).
- */
 public class TailRenderTest implements FabricClientGameTest {
     private static final String[] TAILS = {"tail_ginger", "tail_white", "tail_leviafan", "tail_black"};
 
@@ -32,10 +26,10 @@ public class TailRenderTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             String m = "execute at @p run summon minecraft:mannequin ";
             String nbt = ",immovable:1b,hide_description:1b}";
-            sp.getServer().runCommand(m + "~-3 ~ ~4 {Rotation:[90f,0f],pose:\"standing\"" + nbt);   // side view
-            sp.getServer().runCommand(m + "~-1 ~ ~4 {Rotation:[0f,0f],pose:\"standing\"" + nbt);    // back view
-            sp.getServer().runCommand(m + "~1 ~ ~4 {Rotation:[90f,0f],pose:\"crouching\"" + nbt);   // crouch side
-            sp.getServer().runCommand(m + "~3 ~ ~4 {Rotation:[-35f,0f],pose:\"crouching\"" + nbt);  // crouch 3/4
+            sp.getServer().runCommand(m + "~-3 ~ ~4 {Rotation:[90f,0f],pose:\"standing\"" + nbt);
+            sp.getServer().runCommand(m + "~-1 ~ ~4 {Rotation:[0f,0f],pose:\"standing\"" + nbt);
+            sp.getServer().runCommand(m + "~1 ~ ~4 {Rotation:[90f,0f],pose:\"crouching\"" + nbt);
+            sp.getServer().runCommand(m + "~3 ~ ~4 {Rotation:[-35f,0f],pose:\"crouching\"" + nbt);
             ctx.waitTicks(20);
             sp.getConnection().waitForChunksRender();
 
@@ -58,7 +52,7 @@ public class TailRenderTest implements FabricClientGameTest {
             ctx.waitTicks(30);
             ctx.takeScreenshot("oxean-2-self-f5-back");
 
-            ctx.getInput().lookAt(90f, 20f);        // quick 90 degree turn: body follows, tail with it
+            ctx.getInput().lookAt(90f, 20f);
             ctx.waitTicks(2);
             ctx.takeScreenshot("oxean-3-self-f5-turning");
             ctx.waitTicks(30);

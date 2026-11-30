@@ -22,16 +22,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * The local player's own cosmetic armour / wings / trims (SELF_EQUIP). The server never sends them as equipment to
- * the wearer, so nothing appears in his inventory; here they only go into this frame's render state, which the
- * vanilla armour and wings layers then draw in F5. Empty real slots get the cosmetic piece; real armour keeps its
- * item and only gets the cosmetic trim as a visual copy.
- */
 public final class SelfEquip {
     record Spec(String asset, String trimPattern, String trimMaterial) {}
 
-    /** slot index (0 head, 1 chest, 2 legs, 3 feet) -> spec; written on the client thread, read on the render thread */
     static volatile Spec[] specs = new Spec[4];
     private static final Map<String, ItemStack> CACHE = new HashMap<>();
 
@@ -49,7 +42,6 @@ public final class SelfEquip {
 
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** End of AvatarRenderer#extractRenderState, local player only. */
     public static void apply(Avatar entity, AvatarRenderState state) {
         Minecraft mc = Minecraft.getInstance();
         if (!Protocol.welcomed || mc.player == null || entity != mc.player) return;

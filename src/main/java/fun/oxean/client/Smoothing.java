@@ -7,15 +7,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-/**
- * Item/block displays riding a player (server-side cosmetics) are turned with the player's interpolated body yaw
- * every frame instead of waiting for the server's rotation packets.
- * Idea: «Smoother Server Cosmetics» (MIT). This is an independent implementation for 26.3.
- * <p>
- * Only displays whose server yaw already roughly follows the body (within 60 degrees) are touched, so displays
- * meant to face elsewhere stay untouched. Skipped on servers that bake the yaw into the display transformation
- * (Oxean announces this with a WELCOME flag; while the handshake is pending we assume it does).
- */
 public final class Smoothing {
     private static final float MAX_DIFF = 60f;
 

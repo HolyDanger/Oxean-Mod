@@ -13,12 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Real-client render check of every head cosmetic and tail (1.6 voxel models). Four mannequins stand in a row in
- * front of the camera; for every group of four cosmetics we take a 3/4 shot and a front shot (mod path: HatLayer),
- * a back shot for the ears, then a vanilla-path shot (the cosmetic as a helmet item with item_model, i.e. what
- * players without the mod see), and finally the tails from the side and the back.
- */
 public class HatRenderTest implements FabricClientGameTest {
     static final String[] HATS = System.getProperty("oxean.hats",
             "ears_grey,ears_white,ears_black,ears_white_band,ears_black_band,ears_ginger,ears_choco,captain_cap,"
@@ -71,7 +65,6 @@ public class HatRenderTest implements FabricClientGameTest {
                 ctx.takeScreenshot(String.format("hat-%02d-back", g));
             }
 
-            // vanilla path (players without the mod): the cosmetic as a helmet item with an item_model
             ctx.runOnClient(mc -> Protocol.HATS.clear());
             String[] van = {"ears_pink", "top_hat", "royal_crown", "headphones_black"};
             for (int i = 0; i < 4; i++)
@@ -81,7 +74,6 @@ public class HatRenderTest implements FabricClientGameTest {
             ctx.takeScreenshot("hat-vanilla-34");
             sp.getServer().runCommand("execute as @e[type=minecraft:mannequin] run item replace entity @s armor.head with minecraft:air");
 
-            // tails: side and back
             ctx.runOnClient(mc -> {
                 List<Entity> ms = mannequins(mc);
                 Protocol.HATS.clear();
@@ -113,7 +105,7 @@ public class HatRenderTest implements FabricClientGameTest {
     private static List<Entity> mannequins(net.minecraft.client.Minecraft mc) {
         List<Entity> ms = new ArrayList<>();
         for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Mannequin) ms.add(e);
-        ms.sort(Comparator.comparingDouble((Entity e) -> -e.getX()));     // left to right on screen (camera looks +z)
+        ms.sort(Comparator.comparingDouble((Entity e) -> -e.getX()));
         return ms;
     }
 }

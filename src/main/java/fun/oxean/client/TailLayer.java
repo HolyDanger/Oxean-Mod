@@ -23,13 +23,6 @@ import net.minecraft.world.item.Items;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Draws the tail item model as a layer of the player model, parented to the body bone.
- * Body space (after root + body translateAndRotate): units = blocks, 1 skin pixel = 1/16, +y down, +z backwards,
- * origin at the neck. The tail root sits on the lower back (anchorY px down, anchorZ px back) and the item model
- * (+y up, tail growing towards +z) is turned upright with a 180 degree roll, so crouching, swimming, elytra and the
- * body yaw all move the tail on the very same frame as the body.
- */
 public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final RenderStateDataKey<TailState> KEY = RenderStateDataKey.create(() -> "oxean_client:tail");
 
@@ -48,7 +41,6 @@ public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         super(parent);
     }
 
-    /** Called at the end of AvatarRenderer#extractRenderState (render thread). */
     public static void extract(Avatar entity, AvatarRenderState state) {
         FabricRenderState fs = (FabricRenderState) (Object) state;
         TailState t = fs.getData(KEY);
@@ -68,7 +60,7 @@ public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         var resolver = Minecraft.getInstance().getItemModelResolver();
         resolver.updateForTopItem(t.item, stack, ItemDisplayContext.NONE, entity.level(), null, entity.getId());
         t.rig = null;
-        Protocol.Rig rig = Protocol.RIGS.get(model);          // motion described by the server
+        Protocol.Rig rig = Protocol.RIGS.get(model);
         if (rig != null) {
             resolver.updateForTopItem(t.part, STACKS.computeIfAbsent(rig.part(), TailLayer::paper), ItemDisplayContext.NONE, entity.level(), null, entity.getId());
             resolver.updateForTopItem(t.tip, STACKS.computeIfAbsent(rig.tip(), TailLayer::paper), ItemDisplayContext.NONE, entity.level(), null, entity.getId());
@@ -84,7 +76,6 @@ public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         return s;
     }
 
-    /** Draws a server-described rig. type 1: arms of linked parts with a travelling wave; type 2: left/right pair. */
     private void submitRig(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, TailState t, Protocol.Rig r) {
         float time = state.ageInTicks;
         float move = t.walkSpeed;
@@ -132,7 +123,7 @@ public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         model.root().translateAndRotate(pose);
         model.body.translateAndRotate(pose);
         pose.translate(0f, Protocol.anchorY / 16f, Protocol.anchorZ / 16f);
-        pose.rotateDegrees(Axis.ZP, 180f);                          // body space (+y down) -> item space (+y up)
+        pose.rotateDegrees(Axis.ZP, 180f);
         if (t.rig != null) {
             submitRig(pose, collector, light, state, t, t.rig);
             pose.popPose();
@@ -146,7 +137,7 @@ public final class TailLayer extends RenderLayer<AvatarRenderState, PlayerModel>
         }
         float s = Protocol.scale;
         pose.scale(s, s, s);
-        pose.translate(0f, Protocol.rootY / 16f, Protocol.rootZ / 16f); // model root -> pivot
+        pose.translate(0f, Protocol.rootY / 16f, Protocol.rootZ / 16f);
         t.item.submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();
     }

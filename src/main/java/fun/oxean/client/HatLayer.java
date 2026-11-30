@@ -23,12 +23,6 @@ import net.minecraft.world.item.Items;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Cosmetic hats of every player (incl. the local player in F5). The server never sends the fake helmet to mod
- * users (nor to the wearer); it tells the mod which hat each player wears (HAT_SET) and this layer draws it on the
- * head bone exactly like the vanilla CustomHeadLayer (same transforms, HEAD display context), also over a real
- * helmet, which mod users receive as normal equipment.
- */
 public final class HatLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     static final RenderStateDataKey<HatState> KEY = RenderStateDataKey.create(() -> "oxean_client:hat");
 
@@ -43,7 +37,6 @@ public final class HatLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         super(parent);
     }
 
-    /** Called at the end of AvatarRenderer#extractRenderState (render thread). */
     public static void extract(Avatar entity, AvatarRenderState state) {
         FabricRenderState fs = (FabricRenderState) (Object) state;
         HatState h = fs.getData(KEY);
@@ -52,7 +45,7 @@ public final class HatLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
             fs.setData(KEY, h);
         }
         h.active = false;
-        if (!Protocol.welcomed || state.isInvisible || state.isSpectator) return;    // drawn over a real helmet too
+        if (!Protocol.welcomed || state.isInvisible || state.isSpectator) return;
         Identifier model = Protocol.HATS.get(entity.getUUID());
         if (model == null) return;
         ItemStack stack = STACKS.computeIfAbsent(model, id -> {

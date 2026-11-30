@@ -10,21 +10,20 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** config/oxean-client.json (also editable in game with /oxeanclient). */
 public final class Config {
     public enum TailMode {
-        /** tails are drawn by the mod on the player model (server hides its display entity from you) */
+
         NATIVE,
-        /** like without the mod: the server's display-entity tail */
+
         VANILLA,
-        /** no tails at all (the server hides its display entities from you too) */
+
         OFF
     }
 
     public TailMode tails = TailMode.NATIVE;
-    /** gentle idle sway + a little swing while walking (native tails only) */
+
     public boolean swayAnimation = true;
-    /** item/block displays riding a player follow the body yaw client-side (servers that do not bake yaw) */
+
     public boolean smoothDisplays = true;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

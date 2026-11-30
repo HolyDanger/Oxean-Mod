@@ -9,7 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.Mannequin;
 
-/** Real-client check of the animated kagune: mannequins from the back, side and 3/4, several frames apart, plus own F5. */
 public class KaguneRenderTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
@@ -21,9 +20,9 @@ public class KaguneRenderTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             String m = "execute at @p run summon minecraft:mannequin ";
             String nbt = ",immovable:1b,hide_description:1b}";
-            sp.getServer().runCommand(m + "~2.2 ~ ~4.5 {Rotation:[0f,0f],pose:\"standing\"" + nbt);      // back
-            sp.getServer().runCommand(m + "~0 ~ ~4.5 {Rotation:[35f,0f],pose:\"standing\"" + nbt);      // back 3/4
-            sp.getServer().runCommand(m + "~-2.2 ~ ~4.5 {Rotation:[90f,0f],pose:\"standing\"" + nbt);   // side
+            sp.getServer().runCommand(m + "~2.2 ~ ~4.5 {Rotation:[0f,0f],pose:\"standing\"" + nbt);
+            sp.getServer().runCommand(m + "~0 ~ ~4.5 {Rotation:[35f,0f],pose:\"standing\"" + nbt);
+            sp.getServer().runCommand(m + "~-2.2 ~ ~4.5 {Rotation:[90f,0f],pose:\"standing\"" + nbt);
             ctx.waitTicks(20);
             sp.getConnection().waitForChunksRender();
             ctx.runOnClient(mc -> {
