@@ -60,9 +60,9 @@ public class KillFxRenderTest implements FabricClientGameTest {
                 Protocol.welcomed = true;
                 Protocol.serverAnnounced = true;
                 KillFx.DEFS.put("k_kagune", new KillFx.Def(id("cosm_icon/kagune_seg"), id("cosm_icon/kagune_tip"), 6, 1.0f, 14,
-                        2.7f, 1.2f, 0.93f, 14f, 30f, 26f, 50f, 4f, 0.25f, 0f, 16f));
+                        2.7f, 1.2f, 0.93f, 10f, 34f, 22f, 50f, 10f, 0.35f, 0f, 16f));
                 KillFx.DEFS.put("k_abyss", new KillFx.Def(id("cosm_fx/abyss_seg"), id("cosm_fx/abyss_tip"), 5, 1.1f, 14,
-                        2.7f, 1.4f, 0.93f, 14f, 30f, 26f, 44f, 8f, 0.18f, 0f, 16f));
+                        2.7f, 1.4f, 0.93f, 10f, 34f, 22f, 44f, 12f, 0.3f, 0f, 16f));
                 List<Entity> ms = new ArrayList<>();
                 for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Mannequin) ms.add(e);
                 ms.sort(Comparator.comparingDouble((Entity e) -> -e.getX()));
@@ -85,10 +85,13 @@ public class KillFxRenderTest implements FabricClientGameTest {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
             });
             ctx.getInput().lookAt(0f, -2f);
-            for (int f = 0; f < 12; f++) {
-                ctx.waitTicks(6);
+            for (int f = 0; f < 74; f++) {
+                final float t = f;
+                ctx.runOnClient(mc -> KillFx.fixedAge = t);
+                ctx.waitTicks(1);
                 ctx.takeScreenshot(String.format("killfx-%02d", f));
             }
+            ctx.runOnClient(mc -> KillFx.fixedAge = null);
         }
     }
 }
