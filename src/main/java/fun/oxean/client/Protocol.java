@@ -206,9 +206,20 @@ public final class Protocol {
                         vy = in.readDouble();
                         vz = in.readDouble();
                     }
+                    double[][] bases = null;
+                    if (in.available() >= 1) {
+                        int nb = Math.min(16, in.readUnsignedByte());
+                        bases = new double[nb][3];
+                        for (int b = 0; b < nb; b++) {
+                            for (int c = 0; c < 3; c++) bases[b][c] = in.readDouble();
+                            if (!Double.isFinite(bases[b][0]) || !Double.isFinite(bases[b][1]) || !Double.isFinite(bases[b][2])
+                                    || Math.abs(bases[b][0] - x) > 8 || Math.abs(bases[b][1] - y) > 8 || Math.abs(bases[b][2] - z) > 8)
+                                bases[b] = new double[]{x, y, z};
+                        }
+                    }
                     if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && Double.isFinite(vx)
                             && Double.isFinite(vy) && Double.isFinite(vz) && Math.abs(vy - y) < 64)
-                        KillFx.play(id, x, y, z, yaw, victim, vx, vy, vz);
+                        KillFx.play(id, x, y, z, yaw, victim, vx, vy, vz, bases);
                 }
                 default -> { }
             }

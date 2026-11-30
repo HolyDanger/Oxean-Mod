@@ -29,7 +29,7 @@ public final class KillFx {
                       float speed, float spin, float sink) {}
 
     private record Active(Def def, double x, double y, double z, float yaw, long start, int victim,
-                          double vx, double vy, double vz) {}
+                          double vx, double vy, double vz, double[][] bases) {}
 
     public static final Map<String, Def> DEFS = new ConcurrentHashMap<>();
     private static final List<Active> ACTIVE = new ArrayList<>();
@@ -52,13 +52,14 @@ public final class KillFx {
         }
     }
 
-    static void play(String id, double x, double y, double z, float yaw, int victim, double vx, double vy, double vz) {
+    static void play(String id, double x, double y, double z, float yaw, int victim, double vx, double vy, double vz,
+                     double[][] bases) {
         Def d = DEFS.get(id);
         Minecraft mc = Minecraft.getInstance();
         if (d == null || mc.level == null) return;
         synchronized (ACTIVE) {
             if (ACTIVE.size() >= MAX_ACTIVE) ACTIVE.remove(0);
-            ACTIVE.add(new Active(d, x, y, z, yaw, mc.level.getGameTime(), victim, vx, vy, vz));
+            ACTIVE.add(new Active(d, x, y, z, yaw, mc.level.getGameTime(), victim, vx, vy, vz, bases));
         }
     }
 
@@ -133,8 +134,9 @@ public final class KillFx {
             float age = age(a, partial);
             float total = d.rise() + d.hold() + d.retract();
             if (age > total) continue;
-            float grow = age < d.rise() ? ease(age / Math.max(1f, d.rise())) : 1f;
+            float emerge = age < d.rise() ? ease(age / Math.max(1f, d.rise())) : 1f;
             float pull = drag(a, age);
+            emerge *= 1f - 0.92f * pull;
             resolver.updateForTopItem(PART, paper(d.part()), ItemDisplayContext.NONE, mc.level, null, 0);
             resolver.updateForTopItem(TIP, paper(d.tip()), ItemDisplayContext.NONE, mc.level, null, 0);
             Vec3 t = target(mc, a, partial);
@@ -147,30 +149,43 @@ public final class KillFx {
             }
             chain *= d.scale();
             for (int k = 0; k < d.count(); k++) {
-                float around = a.yaw() + k * 360f / d.count() + age * d.spin();
-                double bx = a.x() - Mth.sin(around * Mth.DEG_TO_RAD) * d.radius();
-                double bz = a.z() + Mth.cos(around * Mth.DEG_TO_RAD) * d.radius();
-                double by = a.y() - d.sink() / 16f;
+                double bx, by, bz;
+                if (a.bases() != null && k < a.bases().length) {
+                    bx = a.bases()[k][0];
+                    by = a.bases()[k][1];
+                    bz = a.bases()[k][2];
+                } else {
+                    float around = a.yaw() + k * 360f / d.count();
+                    bx = a.x() - Mth.sin(around * Mth.DEG_TO_RAD) * d.radius();
+                    bz = a.z() + Mth.cos(around * Mth.DEG_TO_RAD) * d.radius();
+                    by = a.y();
+                }
+                by -= d.sink() / 16f;
                 double dx = t.x - bx, dy = ty - by, dz = t.z - bz;
                 double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 int n = d.links() <= 1 ? 1 : Mth.clamp(Math.round((float) (d.links() * dist * 1.1 / chain)), 3, 40);
                 float decay = (float) Math.pow(d.decay(), (double) d.links() / n);
-                int shown = Math.max(1, Math.round(n * grow));
+                float len = 0f, sl = d.scale();
+                for (int i = 0; i < n; i++) {
+                    len += d.linkLength() / 16f * sl;
+                    sl *= decay;
+                }
                 float yawDeg = (float) Math.toDegrees(Math.atan2(dx, dz));
                 float elev = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
                 pose.pushPose();
                 pose.translate(bx - cam.x, by - cam.y, bz - cam.z);
                 pose.rotateDegrees(Axis.YP, yawDeg);
                 pose.rotateDegrees(Axis.XP, -elev);
+                pose.translate(0f, 0f, -(1f - emerge) * len);
                 float s = d.scale();
-                for (int i = 0; i < shown; i++) {
+                for (int i = 0; i < n; i++) {
                     float calm = 1f - (float) i / n;
                     float ph = age * d.speed() + k * 1.7f - i * 0.6f;
                     pose.rotateDegrees(Axis.XP, Mth.sin(ph) * d.wave() * calm * 0.5f);
                     pose.rotateDegrees(Axis.YP, Mth.cos(ph * 0.9f) * d.wave() * calm * 0.3f);
                     pose.pushPose();
                     pose.scale(s, s, s);
-                    (i == shown - 1 ? TIP : PART).submit(pose, ctx.submitNodeCollector(), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+                    (i == n - 1 ? TIP : PART).submit(pose, ctx.submitNodeCollector(), FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
                     pose.popPose();
                     pose.translate(0f, 0f, d.linkLength() / 16f * s);
                     s *= decay;
