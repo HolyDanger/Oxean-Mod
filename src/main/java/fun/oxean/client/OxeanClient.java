@@ -20,6 +20,7 @@ public final class OxeanClient implements ClientModInitializer {
         version = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
         Config.load();
+        KillFx.init();
 
         PayloadTypeRegistry.serverboundPlay().register(OxeanPayload.TYPE, OxeanPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(OxeanPayload.TYPE, OxeanPayload.CODEC);

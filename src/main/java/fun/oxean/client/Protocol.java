@@ -38,6 +38,7 @@ public final class Protocol {
         TAILS.clear();
         HATS.clear();
         RIGS.clear();
+        KillFx.clear();
         SelfEquip.clear();
         welcomed = false;
         helloSent = false;
@@ -54,6 +55,7 @@ public final class Protocol {
         TAILS.clear();
         HATS.clear();
         RIGS.clear();
+        KillFx.clear();
         SelfEquip.clear();
         welcomed = false;
         helloSent = false;
@@ -173,6 +175,30 @@ public final class Protocol {
                                 Math.max(0.5f, Math.min(1f, f[1])), Math.min(16f, Math.abs(f[2])), f[3], f[4], f[5], f[6], f[7],
                                 f[8], f[9], Math.max(-32f, Math.min(32f, f[10])), arms));
                     }
+                }
+                case 0x09 -> {
+                    KillFx.DEFS.clear();
+                    int n = Math.min(MAX_RIGS, in.readUnsignedByte());
+                    for (int i = 0; i < n; i++) {
+                        String id = in.readUTF();
+                        Identifier part = Identifier.tryParse(in.readUTF());
+                        Identifier tip = Identifier.tryParse(in.readUTF());
+                        int count = Math.min(16, in.readUnsignedByte());
+                        int links = Math.min(32, in.readUnsignedByte());
+                        float[] f = new float[12];
+                        for (int k = 0; k < f.length; k++) f[k] = clamp(in.readFloat(), -360f, 360f);
+                        if (part == null || tip == null || id.length() > 64) continue;
+                        KillFx.DEFS.put(id, new KillFx.Def(part, tip, count, Math.min(8f, Math.abs(f[0])), links,
+                                Math.min(16f, Math.abs(f[1])), Math.max(0.05f, Math.min(4f, f[2])), Math.max(0.5f, Math.min(1f, f[3])),
+                                Math.min(200f, Math.abs(f[4])), Math.min(200f, Math.abs(f[5])), Math.min(200f, Math.abs(f[6])),
+                                f[7], f[8], f[9], f[10], Math.min(32f, Math.abs(f[11]))));
+                    }
+                }
+                case 0x0A -> {
+                    String id = in.readUTF();
+                    double x = in.readDouble(), y = in.readDouble(), z = in.readDouble();
+                    float yaw = clamp(in.readFloat(), -360f, 360f);
+                    if (Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z)) KillFx.play(id, x, y, z, yaw);
                 }
                 default -> { }
             }
