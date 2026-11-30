@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "oxean_client_gametest",
+	"version": "1.0.0",
+	"name": "Oxean Client render test",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["fun.oxean.client.test.TailRenderTest"]
+	},
+	"depends": { "oxean_client": "*" }
+}

@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "oxean_client",
+	"version": "${version}",
+	"name": "Oxean Client",
+	"description": "Optional cosmetic renderer: draws cosmetics the server describes. Rendering only, no gameplay changes.",
+	"authors": ["oxean"],
+	"license": "MIT",
+	"icon": "assets/oxean_client/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["fun.oxean.client.OxeanClient"]
+	},
+	"mixins": ["oxean_client.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

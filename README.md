@@ -2,7 +2,8 @@
 
 Необязательный косметический мод для сервера Oxean.
 
-- Хвостики на модели игрока
+- Вещи на спину и шляпы на модели игрока, анимации
+- Мод только рисует то, что описывает сервер
 - Только косметика, никаких преимуществ
 
 ## Скачать
@@ -16,6 +17,10 @@ Minecraft 26.3, Fabric Loader 0.20.1+, [Fabric API](https://modrinth.com/mod/fab
 `/oxeanclient tails native|vanilla|off`
 `/oxeanclient sway on|off`
 
+## Сборка
+
+Java 25: `./gradlew build`, файл появится в `build/libs`.
+
 ## Скриншоты
 
 ![](images/screenshot-1-tails-on-model.png)
@@ -24,6 +29,6 @@ Minecraft 26.3, Fabric Loader 0.20.1+, [Fabric API](https://modrinth.com/mod/fab
 
 ---
 
-**EN:** Optional cosmetic mod for the Oxean server: tails drawn on the player model. Cosmetic only.
+**EN:** Optional cosmetic renderer for the Oxean server. It only draws what the server describes. Cosmetic only.
 
-© Oxean. All rights reserved. [LICENSE.txt](LICENSE.txt)
+MIT License, see [LICENSE](LICENSE).
